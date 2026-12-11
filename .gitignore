@@ -1,0 +1,10 @@
+node_modules/
+vendor/
+storage/*.csv
+.claude/
+*.zip
+
+# Private blog panel keys: never commit (set BLOG_API_KEY / BLOG_WEBHOOK_SECRET in Vercel instead)
+includes/blog/config.local.php
+includes/blog/cache/
+dist/api/_blog/keys.json

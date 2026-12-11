@@ -1,0 +1,102 @@
+# ------------------------------------------------------------------
+# Prime Electronics Repair — Apache configuration
+# ------------------------------------------------------------------
+Options -Indexes -MultiViews
+DirectoryIndex index.php
+ServerSignature Off
+AddDefaultCharset UTF-8
+
+ErrorDocument 404 /404.php
+
+<IfModule mod_rewrite.c>
+RewriteEngine On
+RewriteBase /
+
+# 1. Force HTTPS and non-www (single 301 hop)
+RewriteCond %{HTTPS} off [OR]
+RewriteCond %{HTTP_HOST} ^www\. [NC]
+RewriteCond %{HTTP_HOST} ^(?:www\.)?(.+)$ [NC]
+RewriteRule ^ https://%1%{REQUEST_URI} [L,R=301,NE]
+
+# 2. Block access to internal folders and dotfiles
+RewriteRule ^(config|includes|storage|src|node_modules|vendor)(/|$) - [F,L]
+RewriteRule (^|/)\.(?!well-known/) - [F,L]
+RewriteRule ^(package(-lock)?\.json|tailwind\.config\.js|composer\.(json|lock)|router\.php|README\.md)$ - [F,L]
+
+# 3. Old static site URLs -> new clean URLs
+RewriteRule ^index\.(html|php)$ / [R=301,L]
+RewriteRule ^services/backlight-repair\.html$ /services/tv-backlight-repair [R=301,L]
+RewriteRule ^services/motherboard-repair\.html$ /services/tv-motherboard-repair [R=301,L]
+RewriteRule ^services/screen-repair\.html$ /services/tv-screen-repair [R=301,L]
+RewriteRule ^services/([a-z0-9-]+)\.html$ /services/$1 [R=301,L]
+RewriteRule ^testimonials\.html$ /about [R=301,L]
+RewriteRule ^([a-z0-9-]+)\.html$ /$1 [R=301,L]
+
+# 4. Strip .php from requested URLs (external redirect)
+RewriteCond %{THE_REQUEST} \s/+([^?\s]*?)\.php[\s?] [NC]
+RewriteCond %1 !^(404)$
+RewriteRule ^ /%1 [R=301,L,NE]
+
+# 5. Remove trailing slash (except root)
+RewriteCond %{REQUEST_FILENAME} !-d
+RewriteRule ^(.+)/$ /$1 [R=301,L]
+
+# 6. Dynamic routes
+# Blog (Central Blog Panel): /blog, /blog/{post}, /blog/category|tag|author/{slug}
+RewriteRule ^blogs$ /blog [R=301,L]
+RewriteRule ^blog$ blogs.php [END,QSA]
+RewriteRule ^blog/(category|tag|author)/([a-z0-9-]+)$ blogs.php?type=$1&slug=$2 [END,QSA]
+RewriteRule ^blog/([a-z0-9-]+)$ blog.php?slug=$1 [END,QSA]
+RewriteRule ^blog-sitemap\.xml$ blog-sitemap.php [END]
+RewriteRule ^blog-webhook$ blog-webhook.php [END]
+
+RewriteRule ^sitemap\.xml$ sitemap.php [L]
+RewriteRule ^services/([a-z0-9-]+)$ service.php?slug=$1 [L,QSA]
+RewriteRule ^led-tv-repair-([a-z0-9-]+)$ area.php?slug=$1 [L,QSA]
+RewriteRule ^service-areas$ areas.php [L]
+
+# 7. Clean URL -> .php file
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteCond %{REQUEST_FILENAME} !-d
+RewriteCond %{DOCUMENT_ROOT}/$1.php -f
+RewriteRule ^([a-z0-9-]+)$ $1.php [L]
+</IfModule>
+
+# ---------- Security headers (PHP also sends these for pages) ----------
+<IfModule mod_headers.c>
+  Header always set X-Content-Type-Options "nosniff"
+  Header always set Referrer-Policy "strict-origin-when-cross-origin"
+  Header always set Strict-Transport-Security "max-age=31536000; includeSubDomains" env=HTTPS
+  Header unset X-Powered-By
+</IfModule>
+
+# ---------- Compression ----------
+<IfModule mod_deflate.c>
+  AddOutputFilterByType DEFLATE text/html text/css application/javascript text/javascript application/json image/svg+xml application/xml text/xml application/manifest+json
+</IfModule>
+
+# ---------- Caching (assets are versioned with ?v=filemtime) ----------
+<IfModule mod_expires.c>
+  ExpiresActive On
+  ExpiresDefault "access plus 1 month"
+  ExpiresByType text/html "access plus 0 seconds"
+  ExpiresByType text/css "access plus 1 year"
+  ExpiresByType application/javascript "access plus 1 year"
+  ExpiresByType text/javascript "access plus 1 year"
+  ExpiresByType image/webp "access plus 1 year"
+  ExpiresByType image/jpeg "access plus 1 year"
+  ExpiresByType image/png "access plus 1 year"
+  ExpiresByType image/svg+xml "access plus 1 year"
+  ExpiresByType image/x-icon "access plus 1 year"
+  ExpiresByType font/woff2 "access plus 1 year"
+  ExpiresByType application/xml "access plus 1 day"
+</IfModule>
+<IfModule mod_headers.c>
+  <FilesMatch "\.(css|js|webp|jpe?g|png|svg|ico|woff2)$">
+    Header set Cache-Control "public, max-age=31536000, immutable"
+  </FilesMatch>
+</IfModule>
+
+AddType font/woff2 .woff2
+AddType image/webp .webp
+AddType application/manifest+json .webmanifest

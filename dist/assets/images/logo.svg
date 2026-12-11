@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Unique TV Repair">
+  <rect width="64" height="64" rx="12" fill="#071631"/>
+  <rect x="10" y="14" width="44" height="30" rx="3" fill="none" stroke="#fff" stroke-width="3.5"/>
+  <path d="M16 31h7l3.5-8 5 15 4-11 2.5 4H48" fill="none" stroke="#F5C542" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M24 52h16" stroke="#fff" stroke-width="3.5" stroke-linecap="round"/>
+</svg>

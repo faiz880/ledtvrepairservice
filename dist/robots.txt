@@ -1,0 +1,9 @@
+User-agent: *
+Allow: /
+Disallow: /contact?sent=
+Disallow: /storage/
+Disallow: /config/
+Disallow: /includes/
+
+Sitemap: https://ledtvrepairservice.in/sitemap.xml
+Sitemap: https://ledtvrepairservice.in/blog-sitemap.xml

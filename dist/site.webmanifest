@@ -1,0 +1,12 @@
+{
+  "name": "Unique TV Repair",
+  "short_name": "Unique TV",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#071631",
+  "theme_color": "#071631",
+  "icons": [
+    { "src": "/assets/images/apple-touch-icon.png", "sizes": "180x180", "type": "image/png" },
+    { "src": "/assets/images/icon-512.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}
