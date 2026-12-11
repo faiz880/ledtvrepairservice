@@ -1,5 +1,9 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": null,
+  "installCommand": "echo \"Prebuilt site: nothing to install\"",
+  "buildCommand": "echo \"Prebuilt site in dist/ (run npm run build on your computer before pushing)\"",
+  "outputDirectory": "dist",
   "cleanUrls": true,
   "trailingSlash": false,
   "functions": {

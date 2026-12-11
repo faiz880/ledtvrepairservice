@@ -49,20 +49,15 @@ npm install
 npm run build
 ```
 
-Then deploy the `dist` folder (it contains its own `vercel.json`):
-
-```
-cd dist
-npx vercel --prod
-```
-
-The first time, the Vercel CLI asks you to log in and create or link a project.
-After any change to the PHP, config or images, run `npm run build` again and redeploy.
+Then commit and push. Vercel (project imported from GitHub, default settings, Root Directory empty)
+redeploys on every push. The top-level `vercel.json` tells Vercel to skip installing and building
+(Vercel has no PHP) and to serve the prebuilt `dist/` folder, with the blog function in `api/`.
+Always run `npm run build` before pushing, or the live site will not change.
 
 What `dist/` contains:
 - one `.html` file per page (clean URLs like `/about` and `/services/tv-screen-repair` are set up in `vercel.json`), `404.html`, `sitemap.xml`, `robots.txt` and `assets/`
-- redirects for old `.html` / `.php` addresses, and security headers
-- `api/blog.js`, a small Vercel function that renders the blog (`/blog`, posts, categories, `/blog-sitemap.xml`, `/blog-webhook`)
+- redirects for old `.html` / `.php` addresses and security headers are in the top-level `vercel.json`
+- the blog function lives in the top-level `api/blog.js` (not in `dist/`, so nothing private is ever public); it renders the blog (`/blog`, posts, categories, `/blog-sitemap.xml`, `/blog-webhook`)
 
 Differences from the PHP version:
 - **Contact form:** no server or email account. It checks the form and opens WhatsApp (to the number in `config/business.php`) with the enquiry filled in; the customer presses send.
