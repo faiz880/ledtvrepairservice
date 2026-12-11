@@ -55,6 +55,18 @@ async function waitForServer() {
 const PHP_PROBLEM = /(<b>)?(Warning|Notice|Deprecated|Fatal error|Parse error)(<\/b>)?:\s/;
 
 async function main() {
+  if (process.env.VERCEL) {
+    // Vercel has no PHP. The site is built on your computer and committed in dist/.
+    console.error('\n[build] This project is deployed from the prebuilt "dist" folder.\n'
+      + '[build] In Vercel → Project → Settings → Build and Deployment set Root Directory to "dist"\n'
+      + '[build] (Framework Preset: Other), then redeploy.\n');
+    process.exit(1);
+  }
+  try {
+    execFileSync(PHP, ['-v'], { stdio: 'ignore' });
+  } catch {
+    throw new Error(`PHP not found ("${PHP}"). Install PHP or set PHP_BIN to php.exe, e.g. C:/xampp/php/php.exe`);
+  }
   emptyDir(DIST);
   const server = spawn(PHP, ['-S', `127.0.0.1:${PORT}`, 'router.php'], { cwd: ROOT, stdio: ['ignore', 'ignore', 'pipe'] });
   let serverErr = '';
